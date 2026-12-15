@@ -19,15 +19,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         {children}
-        <CookieConsent gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
+        <CookieConsent gtmId={process.env.NEXT_PUBLIC_GTM_ID} storageKey="artist-club:analytics-consent" />
       </body>
     </html>
   );
 }
 ```
 
-The banner saves `accepted` or `rejected` in localStorage under
-`analytics-consent`. It loads Google Tag Manager only after acceptance and
+The banner saves `accepted` or `rejected` in localStorage under the
+optional `storageKey`. Omit it or pass a blank value to keep the default
+`analytics-consent`. Use distinct keys for sites sharing an origin. Changing
+the key prompts visitors again unless they already have a choice under the
+new key. The banner never copies consent between keys.
+
+It loads Google Tag Manager only after acceptance and
 only when the site supplies a nonblank ID. Remove any separate unconditional
 GTM loader. The stylesheet uses the site's `--brand-blue` and
 `--brand-blue-light` variables when available.

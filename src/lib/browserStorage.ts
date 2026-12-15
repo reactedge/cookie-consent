@@ -1,5 +1,6 @@
 // Each key has its own in-memory fallback when the browser blocks writes.
-export function createBrowserStorage(key: string, unavailable: string) {
+export function createBrowserStorage({ key }: { key: string }, unavailable: string) {
+    const changeEvent = `cookie-consent:change:${key}`;
     let temporary: string | undefined;
 
     function read() {
@@ -18,17 +19,17 @@ export function createBrowserStorage(key: string, unavailable: string) {
             temporary = value;
         }
         // Native storage events only reach other tabs.
-        window.dispatchEvent(new Event(key));
+        window.dispatchEvent(new Event(changeEvent));
     }
 
     function subscribe(refresh: () => void) {
         function onStorage(event: StorageEvent) {
             if (event.key === key || event.key === null) refresh();
         }
-        window.addEventListener(key, refresh);
+        window.addEventListener(changeEvent, refresh);
         window.addEventListener("storage", onStorage);
         return () => {
-            window.removeEventListener(key, refresh);
+            window.removeEventListener(changeEvent, refresh);
             window.removeEventListener("storage", onStorage);
         };
     }
