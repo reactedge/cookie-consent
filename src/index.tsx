@@ -4,9 +4,25 @@ import { useSyncExternalStore } from "react";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { createBrowserStorage } from "./lib/browserStorage.js";
 
-const consentStorage = createBrowserStorage("analytics-consent", "rejected");
+type CookieConsentProps = {
+    gtmId?: string;
+    storageKey?: string;
+};
 
-export function CookieConsent({ gtmId }: { gtmId?: string }) {
+// Share temporary choices across mounts when localStorage blocks writes.
+const stores = new Map<string, ReturnType<typeof createBrowserStorage>>();
+
+function getConsentStorage(key: string) {
+    const existing = stores.get(key);
+    if (existing) return existing;
+
+    const storage = createBrowserStorage({ key }, "rejected");
+    if (typeof window !== "undefined") stores.set(key, storage);
+    return storage;
+}
+
+export function CookieConsent({ gtmId, storageKey }: CookieConsentProps) {
+    const consentStorage = getConsentStorage(storageKey?.trim() || "analytics-consent");
     const consent = useSyncExternalStore(
         consentStorage.subscribe,
         consentStorage.read,
