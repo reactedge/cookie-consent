@@ -2,34 +2,24 @@
 
 import { useSyncExternalStore } from "react";
 import { GoogleTagManager } from "@next/third-parties/google";
+import { createBrowserStorage } from "./lib/browserStorage.js";
 
-const storageKey = "analytics-consent";
-const changeEvent = "reactedge:analytics-consent";
-
-function subscribe(onChange: () => void) {
-    window.addEventListener(changeEvent, onChange);
-    return () => window.removeEventListener(changeEvent, onChange);
-}
-
-function updateConsent(value: "accepted" | "rejected") {
-    localStorage.setItem(storageKey, value);
-    window.dispatchEvent(new Event(changeEvent));
-}
+const consentStorage = createBrowserStorage("analytics-consent", "rejected");
 
 export function CookieConsent({ gtmId }: { gtmId?: string }) {
     const consent = useSyncExternalStore(
-        subscribe,
-        () => localStorage.getItem(storageKey),
+        consentStorage.subscribe,
+        consentStorage.read,
         () => undefined,
     );
-
-    // Keep the banner hidden during server rendering and hydration.
-    if (consent === undefined || consent === "rejected") return null;
+    if (consent === undefined) return null;
 
     if (consent === "accepted") {
         const id = gtmId?.trim();
         return id ? <GoogleTagManager gtmId={id} /> : null;
     }
+
+    if (consent === "rejected") return null;
 
     return (
         <aside
@@ -50,7 +40,7 @@ export function CookieConsent({ gtmId }: { gtmId?: string }) {
                 <button
                     type="button"
                     className="cookie-consent-reject"
-                    onClick={() => updateConsent("rejected")}
+                    onClick={() => consentStorage.write("rejected")}
                 >
                     Reject analytics
                 </button>
@@ -58,7 +48,7 @@ export function CookieConsent({ gtmId }: { gtmId?: string }) {
                 <button
                     type="button"
                     className="cookie-consent-accept"
-                    onClick={() => updateConsent("accepted")}
+                    onClick={() => consentStorage.write("accepted")}
                 >
                     Accept analytics
                 </button>
@@ -66,3 +56,5 @@ export function CookieConsent({ gtmId }: { gtmId?: string }) {
         </aside>
     );
 }
+
+export default CookieConsent;
