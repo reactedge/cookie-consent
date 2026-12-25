@@ -28,6 +28,8 @@ export function createBrowserStorage({ key }: { key: string }) {
         window.dispatchEvent(new Event(changeEvent));
     }
 
+    // Recheck consent after a local choice, a change in another tab, or a
+    // return to a page where the decision may have expired while suspended.
     function subscribe(refresh: () => void) {
         function onStorage(event: StorageEvent) {
             if (event.key !== key && event.key !== null) return;
@@ -46,5 +48,17 @@ export function createBrowserStorage({ key }: { key: string }) {
         };
     }
 
-    return { read, write, refresh, subscribe, isTemporary: () => temporary !== undefined };
+    return { read, write, refresh, subscribe };
+}
+
+// Share temporary choices across mounts when localStorage blocks writes.
+const storageByKey = new Map<string, ReturnType<typeof createBrowserStorage>>();
+
+export function getConsentStorage(key: string) {
+    const existing = storageByKey.get(key);
+    if (existing) return existing;
+
+    const storage = createBrowserStorage({ key });
+    if (typeof window !== "undefined") storageByKey.set(key, storage);
+    return storage;
 }

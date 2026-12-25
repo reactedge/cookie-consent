@@ -1,46 +1,36 @@
-import { useEffect, useSyncExternalStore } from "react";
-import type { createBrowserStorage } from "./browserStorage.js";
-
 export type ConsentChoice = "accepted" | "rejected";
-type Store = ReturnType<typeof createBrowserStorage>;
-const day = 86_400_000;
 
-function parse(raw: string | null, days: number) {
-    if (!raw) return null;
-    try {
-        const {choice, at} = JSON.parse(raw);
-        if (choice !== "accepted" && choice !== "rejected") return null;
-        if (!Number.isSafeInteger(at) || at < 0 || at > Date.now()) return null;
-        return {choice: choice as ConsentChoice, expires: at + days * day};
-    } catch {
-        return null;
-    }
+const DAY_MS = 86_400_000;
+const DEFAULT_MAX_AGE_DAYS = 180;
+
+function lifetimeMs(days = DEFAULT_MAX_AGE_DAYS) {
+    return (Number.isFinite(days) && days > 0 ? days : DEFAULT_MAX_AGE_DAYS) * DAY_MS;
 }
 
-export function useDecision(store: Store, maxAgeDays = 180) {
-    const days = Number.isFinite(maxAgeDays) && maxAgeDays > 0 ? maxAgeDays : 180;
-    function snapshot() {
-        const raw = store.read();
-        const decision = parse(raw, days);
-        return decision && decision.expires > Date.now() ? raw : null;
+export class ConsentDecision {
+    private constructor(
+        readonly choice: ConsentChoice,
+        readonly expiresAt: number,
+    ) {}
+
+    static serialize(choice: ConsentChoice): string {
+        return JSON.stringify({choice, at: Date.now()});
     }
 
-    const raw = useSyncExternalStore(store.subscribe, snapshot, () => undefined);
-    const decision = parse(raw ?? null, days);
-    const expires = decision?.expires;
+    static fromStorage(value: string | null, maxAgeDays?: number) {
+        if (!value) return null;
+        try {
+            const {choice, at} = JSON.parse(value);
+            if (choice !== "accepted" && choice !== "rejected") return null;
+            if (!Number.isSafeInteger(at) || at < 0 || at > Date.now()) return null;
 
-    useEffect(() => {
-        if (expires === undefined) return;
-        // Long timeouts overflow in browsers. Recheck after sleep or tab restoration too.
-        let timer: number;
-        function schedule(deadline: number) {
-            const remaining = deadline - Date.now();
-            if (remaining <= 0) return store.refresh();
-            timer = window.setTimeout(() => schedule(deadline), Math.min(remaining, 2_147_483_647));
+            return new ConsentDecision(choice, at + lifetimeMs(maxAgeDays));
+        } catch {
+            return null;
         }
-        schedule(expires);
-        return () => window.clearTimeout(timer);
-    }, [expires, store]);
+    }
 
-    return raw === undefined ? undefined : decision?.choice ?? null;
+    get expired() {
+        return Date.now() >= this.expiresAt;
+    }
 }
