@@ -17,7 +17,10 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node -e \"require('node:fs').copyFileSync('src/styles.css', 'dist/styles.css')\"",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:capabilities": "node scripts/check-capabilities.mjs",
+    "test": "npm run test:capabilities && npm run test:types && npm run build && playwright test",
+    "test:types": "tsc -p tsconfig.tests.json"
   },
   "publishConfig": {
     "access": "public"
@@ -27,7 +30,11 @@
     "react": "^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.0.0",
+    "next": "^16.5.1",
+    "react-dom": "^19.3.1",
     "typescript": "^5.9.3"
   },
   "repository": {

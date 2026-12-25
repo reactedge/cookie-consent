@@ -1,75 +1,70 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GoogleTagManager } from "@next/third-parties/google";
-import { createBrowserStorage } from "./lib/browserStorage.js";
+import { ConsentNotice } from "./ConsentNotice.js";
+import type { ConsentChoice } from "./lib/decision.js";
+import { normalizeGtmId } from "./lib/normalizeInputs.js";
+import { useAnalyticsConsent } from "./lib/useAnalyticsConsent.js";
+import { useDecision } from "./lib/useDecision.js";
 
-type CookieConsentProps = {
+export type CookieConsentProps = {
     gtmId?: string;
     storageKey?: string;
+    maxAgeDays?: number;
+    onConsentChange?: (choice: ConsentChoice) => void;
+    /** Site-specific root-relative path or HTTPS URL, optionally with a cookie section fragment. */
+    privacyPolicyUrl?: string;
 };
 
-// Share temporary choices across mounts when localStorage blocks writes.
-const stores = new Map<string, ReturnType<typeof createBrowserStorage>>();
+export function CookieConsent({ gtmId, storageKey, privacyPolicyUrl, maxAgeDays, onConsentChange }: CookieConsentProps) {
+    const {consent, saveChoice} = useDecision(storageKey, maxAgeDays);
+    const containerId = normalizeGtmId(gtmId);
+    useAnalyticsConsent(consent, containerId, onConsentChange);
 
-function getConsentStorage(key: string) {
-    const existing = stores.get(key);
-    if (existing) return existing;
+    const [preferencesOpen, setPreferencesOpen] = useState(false);
+    const settingsRef = useRef<HTMLButtonElement>(null);
+    const rejectRef = useRef<HTMLButtonElement>(null);
+    const returnFocus = useRef(false);
 
-    const storage = createBrowserStorage({ key }, "rejected");
-    if (typeof window !== "undefined") stores.set(key, storage);
-    return storage;
-}
+    useEffect(() => {
+        if (preferencesOpen) {
+            rejectRef.current?.focus();
+        } else if (returnFocus.current) {
+            settingsRef.current?.focus();
+            returnFocus.current = false;
+        }
+    }, [preferencesOpen, consent]);
 
-export function CookieConsent({ gtmId, storageKey }: CookieConsentProps) {
-    const consentStorage = getConsentStorage(storageKey?.trim() || "analytics-consent");
-    const consent = useSyncExternalStore(
-        consentStorage.subscribe,
-        consentStorage.read,
-        () => undefined,
-    );
-    if (consent === undefined) return null;
-
-    if (consent === "accepted") {
-        const id = gtmId?.trim();
-        return id ? <GoogleTagManager gtmId={id} /> : null;
+    function choose(choice: ConsentChoice) {
+        returnFocus.current = true;
+        saveChoice(choice);
+        setPreferencesOpen(false);
     }
 
-    if (consent === "rejected") return null;
+    if (consent === undefined) return null;
+    const showNotice = preferencesOpen || consent === null;
 
     return (
-        <aside
-            className="cookie-consent"
-            aria-labelledby="cookie-consent-title"
-        >
-            <h2 id="cookie-consent-title">
-                Your privacy matters
-            </h2>
-
-            <p>
-                We use optional analytics cookies to understand
-                how visitors use our website and improve your
-                experience.
-            </p>
-
-            <div className="cookie-consent-actions">
+        <>
+            {consent === "accepted" && containerId && <GoogleTagManager gtmId={containerId} />}
+            {showNotice ? (
+                <ConsentNotice
+                    privacyPolicyUrl={privacyPolicyUrl}
+                    onChoice={choose}
+                    rejectRef={rejectRef}
+                />
+            ) : (
                 <button
                     type="button"
-                    className="cookie-consent-reject"
-                    onClick={() => consentStorage.write("rejected")}
+                    className="cookie-consent-settings"
+                    ref={settingsRef}
+                    onClick={() => setPreferencesOpen(true)}
                 >
-                    Reject analytics
+                    Cookie settings
                 </button>
-
-                <button
-                    type="button"
-                    className="cookie-consent-accept"
-                    onClick={() => consentStorage.write("accepted")}
-                >
-                    Accept analytics
-                </button>
-            </div>
-        </aside>
+            )}
+        </>
     );
 }
 

@@ -5,3 +5,9 @@
 .env.*
 !.env.example
 .idea
+
+/test-results/
+/playwright-report/
+/tests/fixture/.next/
+/tests/fixture/next-env.d.ts
+/tests/fixture/AGENTS.md
