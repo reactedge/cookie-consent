@@ -7,11 +7,12 @@ import { GoogleTagManager } from "@next/third-parties/google";
 import { createBrowserStorage } from "./lib/browserStorage.js";
 import { normalizeGtmId, normalizePrivacyPolicyUrl } from "./lib/consentConfig.js";
 
-type CookieConsentProps = {
+export type CookieConsentProps = {
     gtmId?: string;
     storageKey?: string;
     maxAgeDays?: number;
     onConsentChange?: (choice: ConsentChoice) => void;
+    /** Site-specific root-relative path or HTTPS URL, optionally with a cookie section fragment. */
     privacyPolicyUrl?: string;
 };
 
@@ -54,9 +55,8 @@ function ConsentNotice({ privacyPolicyUrl, onChoice, rejectRef }: ConsentNoticeP
             </h2>
 
             <p>
-                We use optional analytics cookies to understand
-                how visitors use our website and improve your
-                experience.
+                We use optional analytics cookies to see how people use this site and improve it.
+                You can withdraw consent at any time in Cookie settings.
                 {policyUrl && <>{" "}<a href={policyUrl}>Privacy policy</a>.</>}
             </p>
 

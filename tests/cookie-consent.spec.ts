@@ -93,22 +93,27 @@ test("Display the consent notice when the visitor has no valid recorded analytic
     await noAnalytics(page);
 });
 
-test("Explain the purpose of optional analytics and display a link to the host's privacy policy when configured, before the visitor makes a choice.", async ({page}) => {
+test("Explain optional analytics and how to withdraw consent before a choice, with a link to the site's privacy policy when configured.", async ({page}) => {
     await test.step("Display the configured link before consent", async () => {
         await open(page);
         await expect(notice(page)).toContainText(/optional analytics cookies/i);
         await expect(notice(page)).toContainText(/improve/i);
+        await expect(notice(page)).toContainText(/withdraw consent at any time in Cookie settings/i);
         const link = notice(page).getByRole("link", {name: /privacy|cookie/i});
         await expect(link).toBeVisible();
         await expect(link).toHaveAttribute("href", "/privacy");
         expect(await recorded(page, defaultKey)).toBeNull();
         await noAnalytics(page);
+        await link.click();
+        await expect(page.getByRole("heading", {name: "Analytics privacy information"})).toBeVisible();
+        expect(await recorded(page, defaultKey)).toBeNull();
+        await noAnalytics(page);
     });
 
     await test.step("Allow a configured external HTTPS policy", async () => {
-        await open(page, {privacy: "https://example.org/privacy"});
+        await open(page, {privacy: "https://example.org/legal/privacy-notice#cookies"});
         await expect(notice(page).getByRole("link", {name: /privacy|cookie/i}))
-            .toHaveAttribute("href", "https://example.org/privacy");
+            .toHaveAttribute("href", "https://example.org/legal/privacy-notice#cookies");
     });
 
     await test.step("Keep old consumers compatible and reject unsafe links", async () => {
@@ -386,16 +391,17 @@ test("Make the consent choices and preference controls operable with a keyboard 
 
 test("Keep consent choices readable and usable on narrow and wide screens without preventing access to the website.", async ({page}) => {
     await open(page);
-    for (const width of [375, 1280]) {
+    for (const width of [320, 375, 1280]) {
         await test.step("Viewport " + width, async () => {
-            await page.setViewportSize({width, height: 800});
-            await expect(notice(page)).toBeInViewport();
+            await page.setViewportSize({width, height: width === 320 ? 568 : 800});
+            await expect(notice(page)).toBeInViewport({ratio: 1});
+            await expect(notice(page).getByRole("link", {name: "Privacy policy"})).toBeInViewport({ratio: 1});
             await expect(accept(page)).toBeInViewport();
             await expect(reject(page)).toBeInViewport();
             expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
             await page.getByRole("button", {name: "Use website"}).click();
         });
     }
-    await expect(page.getByRole("status")).toHaveText("Actions: 2");
+    await expect(page.getByRole("status")).toHaveText("Actions: 3");
     await noAnalytics(page);
 });

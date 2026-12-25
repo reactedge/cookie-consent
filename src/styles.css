@@ -6,6 +6,8 @@
     z-index: 1000;
 
     width: 400px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
     max-width: calc(100% - 48px);
     padding: 24px;
 

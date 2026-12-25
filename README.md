@@ -75,11 +75,30 @@ Remove any separate unconditional
 GTM loader. The stylesheet uses the site's `--brand-blue` and
 `--brand-blue-light` variables when available.
 
-Pass `privacyPolicyUrl` to provide a visible privacy or cookie policy link in
-the notice before the visitor chooses. Set this to the actual policy URL for
-each consuming site (a root-relative path or an HTTPS URL). An omitted, blank
-or unsafe value displays no link; existing consumers remain compatible but
-must configure the link to provide the detailed privacy information.
+### Privacy link in the site contract
+
+Supply `privacyPolicyUrl` in the site's configuration and pass it to the
+widget. The exported `CookieConsentProps` type describes the public contract.
+
+```json
+{
+  "privacyPolicyUrl": "/legal/privacy#cookies"
+}
+```
+
+```tsx
+<CookieConsent gtmId={gtmId} privacyPolicyUrl={site.privacyPolicyUrl} />
+```
+
+The example path is site-specific. A root-relative path or an absolute HTTPS
+URL can point directly to the cookies section. The widget has no default route.
+The prop remains optional for existing integrations. Missing or unsafe values
+hide the link, so check that the link appears and reaches a readable policy
+before deploying each site. Visitors must be able to read it without accepting.
+
+The banner explains how to withdraw and covers optional analytics only.
+Check what the container actually runs. Review consent separately before
+adding another optional purpose such as advertising.
 
 ## Packaging and publishing to npm
 
@@ -166,7 +185,7 @@ Numbers refer to the current order of [capability use cases](capability.json). M
 | Requirement or supporting control | Tests | Evidence from the fixture | Remaining site check |
 | --- | --- | --- | --- |
 | Prior choice under PECR reg 6 and affirmative action under UK GDPR Art 4(11) | 1, 2, 6, 7, 12 | No widget GTM load before acceptance, after rejection or when storage cannot be read. | Inspect requests and storage on first load, navigation and rejection. Include embedded content and independent scripts. |
-| Clear information under PECR reg 6 and Arts 4(11), 7(3), 12–13 | 3 | Explains analytics and displays a configured policy link. | **Open widget gap:** explain how to withdraw before acceptance. Verify the destination names the controller, purposes, recipients, storage lifetimes, rights and other applicable disclosures. |
+| Clear information under PECR reg 6 and Arts 4(11), 7(3), 12–13 | 3 | Explains analytics and withdrawal before the choice. Opens the configured policy without recording a decision. | Verify the destination names the controller, purposes, recipients, storage lifetimes, rights and other applicable disclosures. |
 | Freely given choice under Arts 4(11), 7(4) | 4, 5 | Compares choice presentation and checks site interaction after rejection. | Check key journeys stay available without pressure to accept. |
 | Configuration safeguard | 8 | Invalid GTM IDs fail closed. | Check the actual container and tags. ID validation is an engineering check. |
 | Demonstrating consent under Arts 5(2), 7(1) | 9 | Reload preserves the decision. The implementation stores a choice and timestamp. | **Evidence gap:** retain proportionate evidence of when and how permission was given, what the visitor saw, and any withdrawal. A mutable local value alone cannot reconstruct that history. |
