@@ -1,0 +1,33 @@
+{
+  "id": "cookie-consent",
+  "description": "Allow visitors to make and manage an informed choice about optional analytics, and allow site integrators to enable Google Tag Manager only after valid analytics consent.",
+  "useCases": [
+    "Keep optional analytics disabled during server rendering and until the visitor has explicitly accepted analytics.",
+    "Display the consent notice when the visitor has no valid recorded analytics choice.",
+    "Explain the purpose of optional analytics and provide access to the site's detailed privacy or cookie information before the visitor makes a choice.",
+    "Present equally accessible and comparably prominent options to accept or reject optional analytics without preselecting acceptance.",
+    "Allow visitors to continue using the website after rejecting optional analytics.",
+    "Keep Google Tag Manager unloaded when the visitor rejects optional analytics.",
+    "Load Google Tag Manager only when valid analytics consent exists and the site provides a nonblank Google Tag Manager identifier.",
+    "Keep Google Tag Manager unloaded when the site does not provide a valid identifier, even when analytics consent exists.",
+    "Remember the visitor's valid acceptance or rejection across page reloads when browser storage is available.",
+    "Allow integrators to configure an independent consent storage key and use the default key when none is provided.",
+    "Keep consent choices independent across different storage keys without copying a previous decision to a new key.",
+    "Keep optional analytics disabled when the browser prevents consent storage from being read and no explicit current choice is available.",
+    "Synchronise consent changes across mounted instances and browser tabs sharing the same origin and consent storage key.",
+    "Allow visitors to reopen their analytics preferences and withdraw or change their choice as easily as they initially made it.",
+    "Stop further feature-managed optional analytics following withdrawal and allow the host to disable associated tags and remove optional analytics storage under its control.",
+    "Request a fresh choice before enabling optional analytics when recorded consent has expired or the purposes covered by it have materially changed.",
+    "Make the consent choices and preference controls operable with a keyboard and understandable to assistive technology.",
+    "Keep consent choices readable and usable on narrow and wide screens without preventing access to the website."
+  ],
+  "signals": {
+    "consumes": [],
+    "emits": []
+  },
+  "runtime": {
+    "rendering": [
+      "client"
+    ]
+  }
+}
