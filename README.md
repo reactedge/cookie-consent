@@ -157,6 +157,34 @@ The fixture exercises host cleanup with a simulated tag and checks the
 reload fallback separately. These tests cannot verify a deployed site's
 GTM configuration, privacy notice or legal compliance.
 
+## UK GDPR and PECR evidence map
+
+This widget uses opt-in for optional analytics. PECR regulation 6 covers storing or accessing information on a visitor's device, including local storage. Check each technology separately. A limited statistical purposes exception exists. Do not assume a Google Tag Manager (GTM) container qualifies. UK GDPR applies to personal data processing. Document the lawful basis for each purpose.
+
+Numbers refer to the current order of [capability use cases](capability.json). Match by [test title](tests/cookie-consent.spec.ts) when updating this table. The browser fixture simulates GTM. Passing it provides evidence about the widget only.
+
+| Requirement or supporting control | Tests | Evidence from the fixture | Remaining site check |
+| --- | --- | --- | --- |
+| Prior choice under PECR reg 6 and affirmative action under UK GDPR Art 4(11) | 1, 2, 6, 7, 12 | No widget GTM load before acceptance, after rejection or when storage cannot be read. | Inspect requests and storage on first load, navigation and rejection. Include embedded content and independent scripts. |
+| Clear information under PECR reg 6 and Arts 4(11), 7(3), 12–13 | 3 | Explains analytics and displays a configured policy link. | **Open widget gap:** explain how to withdraw before acceptance. Verify the destination names the controller, purposes, recipients, storage lifetimes, rights and other applicable disclosures. |
+| Freely given choice under Arts 4(11), 7(4) | 4, 5 | Compares choice presentation and checks site interaction after rejection. | Check key journeys stay available without pressure to accept. |
+| Configuration safeguard | 8 | Invalid GTM IDs fail closed. | Check the actual container and tags. ID validation is an engineering check. |
+| Demonstrating consent under Arts 5(2), 7(1) | 9 | Reload preserves the decision. The implementation stores a choice and timestamp. | **Evidence gap:** retain proportionate evidence of when and how permission was given, what the visitor saw, and any withdrawal. A mutable local value alone cannot reconstruct that history. |
+| Specific purposes under Art 4(11) | 10, 11 | Keys isolate choices. | Verify key separation across sites. A single analytics choice cannot cover unrelated purposes such as advertising. |
+| Withdrawal under Art 7(3) | 13, 14, 15 | Settings reopen, choices synchronise and a simulated host stops events and removes test storage. The fallback reloads the document. | Check withdrawal is as easy as acceptance. Test real requests, cookies, other tabs and vendor notifications. Address erasure obligations. A reload alone leaves cookies behind. |
+| Continuing validity and changed purposes under Arts 4(11), 7 and ICO guidance | 16 | Expiry and a changed key prompt again. | Justify the interval and change keys when purposes change. The 180-day default is a product choice, not a statutory deadline. |
+| Accessible information and controls supporting Arts 7(3), 12(1) | 17, 18 | Keyboard focus and two viewport sizes are exercised. | Check screen readers, zoom, touch targets and overlap in the actual site. |
+
+### Release evidence for each site
+
+Record the site, build, container and notice versions, date, reviewer and outcomes. Use a clean browser profile. Capture redacted network and storage observations before choice, after rejection, after acceptance and after withdrawal. Repeat after reload. Track unresolved findings separately from the widget test result.
+
+### ICO guidance
+
+- [PECR rules](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-pecr-rules/) and [exceptions](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/)
+- [Valid consent](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/consent/what-is-valid-consent/) and [keeping evidence](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/consent/how-should-we-obtain-record-and-manage-consent/)
+- [Managing consent for storage and access technologies](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/how-do-we-manage-consent-in-practice/)
+
 ## Troubleshooting
 
 ### Run Playwright on Ubuntu 20.04
