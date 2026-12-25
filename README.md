@@ -23,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           gtmId={process.env.NEXT_PUBLIC_GTM_ID}
           storageKey="artist-club:analytics-consent"
           privacyPolicyUrl="/privacy"
+          maxAgeDays={180}
         />
       </body>
     </html>
@@ -30,18 +31,41 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-The banner saves `accepted` or `rejected` in localStorage under the
-optional `storageKey`. Omit it or pass a blank value to keep the default
-`analytics-consent`. Use distinct keys for sites sharing an origin. Changing
-the key prompts visitors again unless they already have a choice under the
-new key. The banner never copies consent between keys.
+### Remembering choices
 
-After a choice, a small Cookie settings button reopens the same notice.
-Opening the notice does not change the stored choice; a new explicit choice
-is required. The button restores keyboard focus when a choice is made.
-Withdrawal currently records the new choice for subsequent page loads;
-stopping already-running analytics in the current page is still outstanding
-and must be completed before releasing this feature.
+The banner stores JSON with a `choice` (accepted or rejected) and `at` (Unix
+milliseconds) under `storageKey`, defaulting to `analytics-consent`. Both
+choices expire after 180 days by default. This is a configurable product
+default. Set a positive `maxAgeDays` appropriate to your site. Opening settings
+does not extend the period. Expiry is checked on load, while the page is open
+and when returning to the tab. Undated legacy choices, malformed records and
+future timestamps require a fresh choice. Plan for a new prompt on upgrade.
+
+Use independent keys for sites sharing an origin. Change the key when
+purposes materially change (for example `shop:analytics:v2`). The banner
+never copies consent across keys. When storage is unavailable, the current
+document can remember a choice in memory only.
+
+### Withdrawal and host responsibilities
+
+Cookie settings reopens the notice without changing the saved choice.
+Withdrawal stops rendering the loader. Since removing a script component
+cannot stop code that has already run, the default behaviour with a valid
+GTM ID is to reload the page on withdrawal or loss of active consent.
+This can discard unsaved input. A reload does not delete vendor cookies.
+
+To avoid reloading, supply `onConsentChange` from a client component.
+This replaces the reload. Your callback must synchronously stop active
+tracking and remove the analytics cookies and storage your site controls.
+Handle pending script loads as well. The callback reports the effective
+permission on mount and on changes, including changes in other tabs.
+Missing or expired consent maps to `rejected` for this callback. Do not
+interpret it as evidence that the visitor clicked Reject. Make cleanup
+idempotent and leave unrelated storage and the consent record intact.
+
+Check each site's actual tags, network traffic and cookie domains and paths.
+Test first visit, rejection, acceptance, withdrawal, reload and expiry.
+Verify the privacy link and make sure settings remain accessible on mobile.
 
 It loads Google Tag Manager only after acceptance and
 only when the site supplies a GTM container ID in the form `GTM-<alphanumeric>`.
@@ -129,15 +153,6 @@ npm test
 `npm run test:capabilities` checks the one-to-one mapping between use cases and
 test titles. `npm test` also builds the package and runs the browser tests.
 
-The privacy link is implemented as the optional `privacyPolicyUrl` prop.
-The fixture proposes two further additions to the public component props for testing
-the as-yet unimplemented behaviour: `maxAgeDays` (consent age limit) and
-`onConsentChange` (host notification of a
-choice, including withdrawal). These are acceptance-test inputs, **not shipped
-API options**. A versioned storage key separates consent for materially changed
-purposes. The withdrawal test also checks the host can disable its synthetic
-analytics and remove host-controlled test storage; it does not claim that
-unmounting GTM can unload already-executed third-party code.
-
-Tests for missing behaviour are intentionally not skipped or marked as expected
-failures. Until the implementation is extended, a failing suite is expected.
+The fixture exercises host cleanup with a simulated tag and checks the
+reload fallback separately. These tests cannot verify a deployed site's
+GTM configuration, privacy notice or legal compliance.

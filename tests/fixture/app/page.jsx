@@ -6,6 +6,7 @@ export default async function Page({searchParams}) {
         storageKey={params.key}
         gtmId={params.gtm === "missing" ? undefined : params.gtm ?? "GTM-FIXTURE"}
         privacyPolicyUrl={params.privacy === "missing" ? undefined : params.privacy ?? "/privacy"}
+        standalone={params.standalone === "yes"}
         multiple={params.multiple === "yes"}
         maxAgeDays={params.maxAgeDays ? Number(params.maxAgeDays) : undefined}
     />;

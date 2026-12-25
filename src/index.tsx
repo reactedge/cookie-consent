@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useLayoutEffect } from "react";
+import { useDecision, type ConsentChoice } from "./lib/decision.js";
 import type { Ref } from "react";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { createBrowserStorage } from "./lib/browserStorage.js";
@@ -9,6 +10,8 @@ import { normalizeGtmId, normalizePrivacyPolicyUrl } from "./lib/consentConfig.j
 type CookieConsentProps = {
     gtmId?: string;
     storageKey?: string;
+    maxAgeDays?: number;
+    onConsentChange?: (choice: ConsentChoice) => void;
     privacyPolicyUrl?: string;
 };
 
@@ -19,12 +22,12 @@ function getConsentStorage(key: string) {
     const existing = stores.get(key);
     if (existing) return existing;
 
-    const storage = createBrowserStorage({ key }, "rejected");
+    const storage = createBrowserStorage({ key });
     if (typeof window !== "undefined") stores.set(key, storage);
     return storage;
 }
 
-type ConsentChoice = "accepted" | "rejected";
+
 
 function Analytics({ gtmId }: Pick<CookieConsentProps, "gtmId">) {
     const id = normalizeGtmId(gtmId);
@@ -79,13 +82,24 @@ function ConsentNotice({ privacyPolicyUrl, onChoice, rejectRef }: ConsentNoticeP
     );
 }
 
-export function CookieConsent({ gtmId, storageKey, privacyPolicyUrl }: CookieConsentProps) {
+export function CookieConsent({ gtmId, storageKey, privacyPolicyUrl, maxAgeDays, onConsentChange }: CookieConsentProps) {
     const consentStorage = getConsentStorage(storageKey?.trim() || "analytics-consent");
-    const consent = useSyncExternalStore(
-        consentStorage.subscribe,
-        consentStorage.read,
-        () => undefined,
-    );
+    const consent = useDecision(consentStorage, maxAgeDays);
+    const last = useRef<ConsentChoice | null | undefined>(undefined);
+
+    useLayoutEffect(() => {
+        if (consent === undefined || last.current === consent) return;
+        const withdrawing = last.current === "accepted" && consent !== "accepted";
+        last.current = consent;
+        // A running container survives React unmount. Hosts can stop their tags
+        // synchronously. Otherwise discard the document after revocation.
+        if (onConsentChange) {
+            onConsentChange(consent ?? "rejected");
+        } else if (withdrawing && normalizeGtmId(gtmId)) {
+            window.location.reload();
+        }
+    }, [consent, onConsentChange, gtmId]);
+
     const [preferencesOpen, setPreferencesOpen] = useState(false);
     const settingsRef = useRef<HTMLButtonElement>(null);
     const rejectRef = useRef<HTMLButtonElement>(null);
@@ -102,7 +116,7 @@ export function CookieConsent({ gtmId, storageKey, privacyPolicyUrl }: CookieCon
 
     function choose(choice: ConsentChoice) {
         returnFocus.current = true;
-        consentStorage.write(choice);
+        consentStorage.write(JSON.stringify({choice, at: Date.now()}));
         setPreferencesOpen(false);
     }
 

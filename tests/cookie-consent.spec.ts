@@ -301,11 +301,49 @@ test("Stop further feature-managed optional analytics following withdrawal and a
     expect((await context.cookies()).some(cookie => cookie.name === "fixture_analytics")).toBe(false);
     await page.getByRole("button", {name: "Record test analytics event"}).click();
     expect(await page.evaluate(() => Reflect.get(window, "fixtureAnalyticsEvents"))).toBe(1);
+    await test.step("Withdraw from another tab", async () => {
+        await settings(page).click();
+        await accept(page).click();
+        const other = await context.newPage();
+        try {
+            await open(other);
+            await analyticsLoaded(other);
+            await settings(other).click();
+            await reject(other).click();
+            await expect.poll(() => page.evaluate(() => Reflect.get(window, "fixtureAnalyticsDisabled"))).toBe(true);
+        } finally {
+            await other.close();
+        }
+    });
+    await test.step("Without a host hook, stop the running document", async () => {
+        await open(page, {key: "standalone", standalone: "yes"});
+        await accept(page).click();
+        await analyticsLoaded(page);
+        await settings(page).click();
+        await Promise.all([page.waitForEvent("framenavigated", frame => frame === page.mainFrame()), reject(page).click()]);
+        await hydrated(page);
+        await noAnalytics(page);
+    });
     await reload(page);
     await noAnalytics(page);
 });
 
 test("Request a fresh choice before enabling optional analytics when recorded consent has expired or the purposes covered by it have materially changed.", async ({page}) => {
+    await test.step("Undated legacy acceptance requires a new choice", async () => {
+        await open(page, {key: "legacy"});
+        await page.evaluate(() => localStorage.setItem("legacy", "accepted"));
+        await reload(page);
+        await expect(notice(page)).toBeVisible();
+        await noAnalytics(page);
+    });
+    await test.step("Expire in an open tab", async () => {
+        await open(page, {key: "open", maxAgeDays: "0.00003"});
+        await accept(page).click();
+        await analyticsLoaded(page);
+        await expect(notice(page)).toBeVisible();
+        await expect.poll(() => recorded(page, "fixture:analytics")).toBeNull();
+        expect(await page.evaluate(() => Reflect.get(window, "fixtureAnalyticsDisabled"))).toBe(true);
+    });
     await test.step("Expired consent", async () => {
         await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
         await open(page, {key: "expiry", maxAgeDays: "1"});

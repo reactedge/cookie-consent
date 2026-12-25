@@ -3,7 +3,7 @@
 import {useEffect, useState} from "react";
 import {CookieConsent} from "../../../dist/index.js";
 
-// The proposed host callback exercises withdrawal of host-controlled test analytics.
+// The host callback exercises withdrawal of host-controlled test analytics.
 // The fixture never contacts a real analytics service.
 function consentChanged(choice) {
     window.fixtureConsent = choice;
@@ -14,7 +14,7 @@ function consentChanged(choice) {
     }
 }
 
-export default function ConsentFixture({storageKey, gtmId, privacyPolicyUrl, multiple, maxAgeDays}) {
+export default function ConsentFixture({storageKey, gtmId, privacyPolicyUrl, multiple, standalone, maxAgeDays}) {
     const [ready, setReady] = useState(false);
     const [count, setCount] = useState(0);
     useEffect(() => { setReady(true); }, []);
@@ -23,7 +23,7 @@ export default function ConsentFixture({storageKey, gtmId, privacyPolicyUrl, mul
         gtmId,
         privacyPolicyUrl,
         maxAgeDays,
-        onConsentChange: consentChanged,
+        onConsentChange: standalone ? undefined : consentChanged,
     };
 
     return (
