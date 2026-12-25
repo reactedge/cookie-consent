@@ -156,3 +156,50 @@ test titles. `npm test` also builds the package and runs the browser tests.
 The fixture exercises host cleanup with a simulated tag and checks the
 reload fallback separately. These tests cannot verify a deployed site's
 GTM configuration, privacy notice or legal compliance.
+
+## Troubleshooting
+
+### Run Playwright on Ubuntu 20.04
+
+If Playwright cannot install or launch its bundled Chromium, use an installed
+Google Chrome or Chromium browser. From the repository root, run `npm ci` if
+needed, then find the browser executable.
+
+```sh
+which google-chrome google-chrome-stable chromium chromium-browser
+```
+
+Use the path printed for your browser. The following setting applies to the
+current terminal session. Run the full suite first to build the package.
+
+```sh
+export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome
+npm test
+```
+
+The fixture imports the built package from `dist/`. Run `npm run build` after
+editing widget source and before running Playwright directly.
+
+### Inspect a capability
+
+Use UI mode to select a test by its capability title, replay actions and
+inspect DOM snapshots and network requests.
+
+```sh
+npx playwright test --ui
+```
+
+Use the Inspector to step through actions in a visible browser.
+
+```sh
+npx playwright test --debug
+```
+
+To debug only withdrawal, filter by part of the test title.
+
+```sh
+npx playwright test --debug -g "Stop further feature-managed"
+```
+
+To watch all browser tests without pausing, use `npx playwright test --headed`.
+To run them without a visible browser, use `npx playwright test`.
