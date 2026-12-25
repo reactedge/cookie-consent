@@ -36,6 +36,13 @@ optional `storageKey`. Omit it or pass a blank value to keep the default
 the key prompts visitors again unless they already have a choice under the
 new key. The banner never copies consent between keys.
 
+After a choice, a small Cookie settings button reopens the same notice.
+Opening the notice does not change the stored choice; a new explicit choice
+is required. The button restores keyboard focus when a choice is made.
+Withdrawal currently records the new choice for subsequent page loads;
+stopping already-running analytics in the current page is still outstanding
+and must be completed before releasing this feature.
+
 It loads Google Tag Manager only after acceptance and
 only when the site supplies a GTM container ID in the form `GTM-<alphanumeric>`.
 A missing or malformed ID does not load GTM, even if acceptance is stored.

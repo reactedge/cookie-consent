@@ -262,13 +262,23 @@ test("Allow visitors to reopen their analytics preferences and withdraw or chang
     await open(page);
     await reject(page).click();
     await expect(settings(page)).toBeVisible();
+    const rejected = await recorded(page, defaultKey);
     await settings(page).click();
     await expect(accept(page)).toBeVisible();
     await expect(reject(page)).toBeVisible();
+    expect(await recorded(page, defaultKey)).toBe(rejected);
+    await noAnalytics(page);
+
     await accept(page).click();
     await analyticsLoaded(page);
+    const accepted = await recorded(page, defaultKey);
     await settings(page).click();
+    await expect(reject(page)).toBeVisible();
+    expect(await recorded(page, defaultKey)).toBe(accepted);
+    await expect(gtmScripts(page)).toHaveCount(1);
+
     await reject(page).click();
+    expect(await recorded(page, defaultKey)).not.toBe(accepted);
     await reload(page);
     await noAnalytics(page);
     await expect(settings(page)).toBeVisible();
@@ -328,9 +338,12 @@ test("Make the consent choices and preference controls operable with a keyboard 
     await page.keyboard.press("Enter");
     await expect(notice(page)).toHaveCount(0);
     await expect(settings(page)).toBeVisible();
-    await settings(page).focus();
+    await expect(settings(page)).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(notice(page)).toBeVisible();
+    await expect(reject(page)).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(accept(page)).toBeFocused();
 });
 
 test("Keep consent choices readable and usable on narrow and wide screens without preventing access to the website.", async ({page}) => {
