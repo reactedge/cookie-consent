@@ -94,14 +94,35 @@ test("Display the consent notice when the visitor has no valid recorded analytic
 });
 
 test("Explain the purpose of optional analytics and provide access to the site's detailed privacy or cookie information before the visitor makes a choice.", async ({page}) => {
-    await open(page);
-    await expect(notice(page)).toContainText(/optional analytics cookies/i);
-    await expect(notice(page)).toContainText(/improve/i);
-    const link = notice(page).getByRole("link", {name: /privacy|cookie/i});
-    await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute("href", "/privacy");
-    expect(await recorded(page, defaultKey)).toBeNull();
-    await noAnalytics(page);
+    await test.step("Provide a usable link before consent", async () => {
+        await open(page);
+        await expect(notice(page)).toContainText(/optional analytics cookies/i);
+        await expect(notice(page)).toContainText(/improve/i);
+        const link = notice(page).getByRole("link", {name: /privacy|cookie/i});
+        await expect(link).toBeVisible();
+        await expect(link).toHaveAttribute("href", "/privacy");
+        expect(await recorded(page, defaultKey)).toBeNull();
+        await noAnalytics(page);
+        await link.click();
+        await expect(page.getByRole("heading", {name: "Analytics privacy information"})).toBeVisible();
+        expect(await recorded(page, defaultKey)).toBeNull();
+        await noAnalytics(page);
+    });
+
+    await test.step("Allow a configured external HTTPS policy", async () => {
+        await open(page, {privacy: "https://example.org/privacy"});
+        await expect(notice(page).getByRole("link", {name: /privacy|cookie/i}))
+            .toHaveAttribute("href", "https://example.org/privacy");
+    });
+
+    await test.step("Keep old consumers compatible and reject unsafe links", async () => {
+        for (const privacy of ["missing", "  ", "javascript:alert(1)", "//example.org/privacy", "/\t/example.org/privacy"]) {
+            await open(page, {privacy});
+            await expect(notice(page)).toBeVisible();
+            await expect(notice(page).getByRole("link", {name: /privacy|cookie/i})).toHaveCount(0);
+            await noAnalytics(page);
+        }
+    });
 });
 
 test("Present equally accessible and comparably prominent options to accept or reject optional analytics without preselecting acceptance.", async ({page}) => {
@@ -143,7 +164,7 @@ test("Keep Google Tag Manager unloaded when the visitor rejects optional analyti
 });
 
 test("Load Google Tag Manager only when valid analytics consent exists and the site provides a nonblank Google Tag Manager identifier.", async ({page}) => {
-    await open(page);
+    await open(page, {gtm: "  GTM-FIXTURE  "});
     await noAnalytics(page);
     await accept(page).click();
     await analyticsLoaded(page);
@@ -151,7 +172,7 @@ test("Load Google Tag Manager only when valid analytics consent exists and the s
 });
 
 test("Keep Google Tag Manager unloaded when the site does not provide a valid identifier, even when analytics consent exists.", async ({page}) => {
-    for (const [index, gtm] of ["missing", "  ", "invalid"].entries()) {
+    for (const [index, gtm] of ["missing", "  ", "invalid", "GTM-", "G-EXAMPLE"].entries()) {
         await test.step("Missing or invalid identifier " + index, async () => {
             await open(page, {key: "identifier:" + index, gtm});
             await accept(page).click();

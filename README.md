@@ -19,7 +19,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         {children}
-        <CookieConsent gtmId={process.env.NEXT_PUBLIC_GTM_ID} storageKey="artist-club:analytics-consent" />
+        <CookieConsent
+          gtmId={process.env.NEXT_PUBLIC_GTM_ID}
+          storageKey="artist-club:analytics-consent"
+          privacyPolicyUrl="/privacy"
+        />
       </body>
     </html>
   );
@@ -33,9 +37,18 @@ the key prompts visitors again unless they already have a choice under the
 new key. The banner never copies consent between keys.
 
 It loads Google Tag Manager only after acceptance and
-only when the site supplies a nonblank ID. Remove any separate unconditional
+only when the site supplies a GTM container ID in the form `GTM-<alphanumeric>`.
+A missing or malformed ID does not load GTM, even if acceptance is stored.
+This validates the format, not whether the container exists or what tags it runs.
+Remove any separate unconditional
 GTM loader. The stylesheet uses the site's `--brand-blue` and
 `--brand-blue-light` variables when available.
+
+Pass `privacyPolicyUrl` to provide a visible privacy or cookie policy link in
+the notice before the visitor chooses. Set this to the actual policy URL for
+each consuming site (a root-relative path or an HTTPS URL). An omitted, blank
+or unsafe value displays no link; existing consumers remain compatible but
+must configure the link to provide the detailed privacy information.
 
 ## Packaging and publishing to npm
 
@@ -109,9 +122,10 @@ npm test
 `npm run test:capabilities` checks the one-to-one mapping between use cases and
 test titles. `npm test` also builds the package and runs the browser tests.
 
-The fixture proposes three additions to the public component props for testing
-the as-yet unimplemented behaviour: `privacyPolicyUrl` (notice link),
-`maxAgeDays` (consent age limit), and `onConsentChange` (host notification of a
+The privacy link is implemented as the optional `privacyPolicyUrl` prop.
+The fixture proposes two further additions to the public component props for testing
+the as-yet unimplemented behaviour: `maxAgeDays` (consent age limit) and
+`onConsentChange` (host notification of a
 choice, including withdrawal). These are acceptance-test inputs, **not shipped
 API options**. A versioned storage key separates consent for materially changed
 purposes. The withdrawal test also checks the host can disable its synthetic

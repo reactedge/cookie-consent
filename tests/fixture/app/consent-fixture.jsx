@@ -14,14 +14,14 @@ function consentChanged(choice) {
     }
 }
 
-export default function ConsentFixture({storageKey, gtmId, multiple, maxAgeDays}) {
+export default function ConsentFixture({storageKey, gtmId, privacyPolicyUrl, multiple, maxAgeDays}) {
     const [ready, setReady] = useState(false);
     const [count, setCount] = useState(0);
     useEffect(() => { setReady(true); }, []);
     const props = {
         storageKey,
         gtmId,
-        privacyPolicyUrl: "/privacy",
+        privacyPolicyUrl,
         maxAgeDays,
         onConsentChange: consentChanged,
     };

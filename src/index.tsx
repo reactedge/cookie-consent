@@ -3,10 +3,12 @@
 import { useSyncExternalStore } from "react";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { createBrowserStorage } from "./lib/browserStorage.js";
+import { normalizeGtmId, normalizePrivacyPolicyUrl } from "./lib/consentConfig.js";
 
 type CookieConsentProps = {
     gtmId?: string;
     storageKey?: string;
+    privacyPolicyUrl?: string;
 };
 
 // Share temporary choices across mounts when localStorage blocks writes.
@@ -21,7 +23,7 @@ function getConsentStorage(key: string) {
     return storage;
 }
 
-export function CookieConsent({ gtmId, storageKey }: CookieConsentProps) {
+export function CookieConsent({ gtmId, storageKey, privacyPolicyUrl }: CookieConsentProps) {
     const consentStorage = getConsentStorage(storageKey?.trim() || "analytics-consent");
     const consent = useSyncExternalStore(
         consentStorage.subscribe,
@@ -31,11 +33,13 @@ export function CookieConsent({ gtmId, storageKey }: CookieConsentProps) {
     if (consent === undefined) return null;
 
     if (consent === "accepted") {
-        const id = gtmId?.trim();
+        const id = normalizeGtmId(gtmId);
         return id ? <GoogleTagManager gtmId={id} /> : null;
     }
 
     if (consent === "rejected") return null;
+
+    const policyUrl = normalizePrivacyPolicyUrl(privacyPolicyUrl);
 
     return (
         <aside
@@ -50,6 +54,7 @@ export function CookieConsent({ gtmId, storageKey }: CookieConsentProps) {
                 We use optional analytics cookies to understand
                 how visitors use our website and improve your
                 experience.
+                {policyUrl && <>{" "}<a href={policyUrl}>Privacy policy</a>.</>}
             </p>
 
             <div className="cookie-consent-actions">
