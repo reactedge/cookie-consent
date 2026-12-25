@@ -4,7 +4,7 @@
   "useCases": [
     "Keep optional analytics disabled during server rendering and until the visitor has explicitly accepted analytics.",
     "Display the consent notice when the visitor has no valid recorded analytics choice.",
-    "Explain the purpose of optional analytics and provide access to the site's detailed privacy or cookie information before the visitor makes a choice.",
+    "Explain the purpose of optional analytics and display a link to the host's privacy policy when configured, before the visitor makes a choice.",
     "Present equally accessible and comparably prominent options to accept or reject optional analytics without preselecting acceptance.",
     "Allow visitors to continue using the website after rejecting optional analytics.",
     "Keep Google Tag Manager unloaded when the visitor rejects optional analytics.",
