@@ -91,3 +91,32 @@ Run `npm pack` without `--dry-run` to create a local
    npm publish
    npm view @reactedge/cookie-consent version
    ```
+
+## Capability tests
+
+The behaviour in `capability.json` is the acceptance contract, not a declaration
+that every capability is implemented. Each use case has an explicitly titled
+Playwright test. The tests exercise the built package in a small Next.js host
+and intercept GTM with a deterministic fake script; no live analytics service is
+called.
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+`npm run test:capabilities` checks the one-to-one mapping between use cases and
+test titles. `npm test` also builds the package and runs the browser tests.
+
+The fixture proposes three additions to the public component props for testing
+the as-yet unimplemented behaviour: `privacyPolicyUrl` (notice link),
+`maxAgeDays` (consent age limit), and `onConsentChange` (host notification of a
+choice, including withdrawal). These are acceptance-test inputs, **not shipped
+API options**. A versioned storage key separates consent for materially changed
+purposes. The withdrawal test also checks the host can disable its synthetic
+analytics and remove host-controlled test storage; it does not claim that
+unmounting GTM can unload already-executed third-party code.
+
+Tests for missing behaviour are intentionally not skipped or marked as expected
+failures. Until the implementation is extended, a failing suite is expected.
