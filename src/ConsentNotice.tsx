@@ -2,13 +2,24 @@ import { useId, type Ref } from "react";
 import type { ConsentChoice } from "./lib/decision.js";
 import { normalizePrivacyPolicyUrl } from "./lib/normalizeInputs.js";
 
+export function ConsentStatus({choice}: {choice: ConsentChoice}) {
+    const accepted = choice === "accepted";
+    return (
+        <span className="cookie-consent-status">
+            <span aria-hidden="true">{accepted ? "✓" : "✕"}</span>{" "}
+            {accepted ? "Analytics accepted" : "Analytics denied"}
+        </span>
+    );
+}
+
 type ConsentNoticeProps = {
+    consent: ConsentChoice | null;
     privacyPolicyUrl?: string;
     onChoice: (choice: ConsentChoice) => void;
     rejectRef: Ref<HTMLButtonElement>;
 };
 
-export function ConsentNotice({ privacyPolicyUrl, onChoice, rejectRef }: ConsentNoticeProps) {
+export function ConsentNotice({ consent, privacyPolicyUrl, onChoice, rejectRef }: ConsentNoticeProps) {
     const titleId = useId();
     const policyUrl = normalizePrivacyPolicyUrl(privacyPolicyUrl);
 
@@ -26,6 +37,8 @@ export function ConsentNotice({ privacyPolicyUrl, onChoice, rejectRef }: Consent
                 You can withdraw consent at any time in Cookie settings.
                 {policyUrl && <>{" "}<a href={policyUrl}>Privacy policy</a>.</>}
             </p>
+
+            {consent && <ConsentStatus choice={consent} />}
 
             <div className="cookie-consent-actions">
                 <button
