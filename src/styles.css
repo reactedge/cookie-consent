@@ -31,6 +31,20 @@
     line-height: 1.6;
 }
 
+.cookie-consent-status {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cookie-consent .cookie-consent-status {
+    margin-bottom: 12px;
+}
+
+.cookie-consent-settings .cookie-consent-status {
+    margin-top: 4px;
+}
+
 .cookie-consent-actions {
     display: flex;
     gap: 12px;

@@ -19,7 +19,8 @@
     "Stop further feature-managed optional analytics following withdrawal and allow the host to disable associated tags and remove optional analytics storage under its control.",
     "Request a fresh choice before enabling optional analytics when recorded consent has expired or the purposes covered by it have materially changed.",
     "Make the consent choices and preference controls operable with a keyboard and understandable to assistive technology.",
-    "Keep consent choices readable and usable on narrow and wide screens without preventing access to the website."
+    "Keep consent choices readable and usable on narrow and wide screens without preventing access to the website.",
+    "Show the current analytics preference on the Cookie settings button and in the reopened notice, with a tick for acceptance and a cross for rejection."
   ],
   "signals": {
     "consumes": [],

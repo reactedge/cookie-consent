@@ -48,7 +48,9 @@ document can remember a choice in memory only.
 
 ### Withdrawal and host responsibilities
 
-Cookie settings reopens the notice without changing the saved choice.
+The Cookie settings button and reopened notice show “✓ Analytics accepted”
+or “✕ Analytics denied” while the saved choice is valid. Opening settings
+leaves the choice unchanged.
 Withdrawal stops rendering the loader. Since removing a script component
 cannot stop code that has already run, the default behaviour with a valid
 GTM ID is to reload the page on withdrawal or loss of active consent.
@@ -192,7 +194,7 @@ Numbers refer to the current order of [capability use cases](capability.json). M
 | Specific purposes under Art 4(11) | 10, 11 | Keys isolate choices. | Verify key separation across sites. A single analytics choice cannot cover unrelated purposes such as advertising. |
 | Withdrawal under Art 7(3) | 13, 14, 15 | Settings reopen, choices synchronise and a simulated host stops events and removes test storage. The fallback reloads the document. | Check withdrawal is as easy as acceptance. Test real requests, cookies, other tabs and vendor notifications. Address erasure obligations. A reload alone leaves cookies behind. |
 | Continuing validity and changed purposes under Arts 4(11), 7 and ICO guidance | 16 | Expiry and a changed key prompt again. | Justify the interval and change keys when purposes change. The 180-day default is a product choice, not a statutory deadline. |
-| Accessible information and controls supporting Arts 7(3), 12(1) | 17, 18 | Keyboard focus and two viewport sizes are exercised. | Check screen readers, zoom, touch targets and overlap in the actual site. |
+| Accessible information and controls supporting Arts 7(3), 12(1) | 17, 18, 19 | Tests cover keyboard focus, two viewport sizes and the current choice in the settings button’s accessible name. | Check screen readers, zoom, touch targets and overlap in the actual site. |
 
 ### Release evidence for each site
 

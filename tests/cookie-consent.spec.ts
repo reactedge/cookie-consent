@@ -405,3 +405,20 @@ test("Keep consent choices readable and usable on narrow and wide screens withou
     await expect(page.getByRole("status")).toHaveText("Actions: 3");
     await noAnalytics(page);
 });
+
+test("Show the current analytics preference on the Cookie settings button and in the reopened notice, with a tick for acceptance and a cross for rejection.", async ({page}) => {
+    await open(page);
+    await expect(notice(page)).not.toContainText(/Analytics (accepted|denied)/);
+
+    for (const [button, symbol, label] of [
+        [reject(page), "✕", "Analytics denied"],
+        [accept(page), "✓", "Analytics accepted"],
+    ] as const) {
+        await button.click();
+        await expect(settings(page)).toContainText(`${symbol} ${label}`);
+        await reload(page);
+        await expect(settings(page)).toHaveAccessibleName(`Cookie settings ${label}`);
+        await settings(page).click();
+        await expect(notice(page)).toContainText(`${symbol} ${label}`);
+    }
+});

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GoogleTagManager } from "@next/third-parties/google";
-import { ConsentNotice } from "./ConsentNotice.js";
+import { ConsentNotice, ConsentStatus } from "./ConsentNotice.js";
 import type { ConsentChoice } from "./lib/decision.js";
 import { normalizeGtmId } from "./lib/normalizeInputs.js";
 import { useAnalyticsConsent } from "./lib/useAnalyticsConsent.js";
@@ -50,6 +50,7 @@ export function CookieConsent({ gtmId, storageKey, privacyPolicyUrl, maxAgeDays,
             {consent === "accepted" && containerId && <GoogleTagManager gtmId={containerId} />}
             {showNotice ? (
                 <ConsentNotice
+                    consent={consent}
                     privacyPolicyUrl={privacyPolicyUrl}
                     onChoice={choose}
                     rejectRef={rejectRef}
@@ -62,6 +63,7 @@ export function CookieConsent({ gtmId, storageKey, privacyPolicyUrl, maxAgeDays,
                     onClick={() => setPreferencesOpen(true)}
                 >
                     Cookie settings
+                    <ConsentStatus choice={consent} />
                 </button>
             )}
         </>
